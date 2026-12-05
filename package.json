@@ -1,0 +1,10 @@
+{
+  "name": "supernintendoclubrecrutement",
+  "version": "1.0.0",
+  "description": "Site de recrutement du serveur Discord SUPER NINTENDO CLUB (FR)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=22.5" },
+  "license": "UNLICENSED",
+  "private": true
+}
