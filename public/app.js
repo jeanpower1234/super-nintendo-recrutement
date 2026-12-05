@@ -14,14 +14,16 @@ function h(tag, attrs, ...kids) {
     else if (k === 'text') el.textContent = v;
     else el.setAttribute(k, v === true ? '' : v);
   }
-  for (const k of kids.flat()) if (k != null && k !== false) el.append(k.nodeType ? k : document.createTextNode(k));
+  for (const k of kids.flat(Infinity)) if (k != null && k !== false) el.append(k.nodeType ? k : document.createTextNode(k));
   return el;
 }
+
 function toast(msg, type = 'ok') {
   const t = h('div', { class: 'toast ' + (type === 'error' ? 'error' : ''), role: 'status' }, msg);
   $('#toasts').append(t);
   setTimeout(() => t.remove(), 5000);
 }
+
 async function api(path, opts = {}) {
   const o = { method: opts.method || 'GET', headers: {}, credentials: 'same-origin' };
   if (ME && ME.csrf) o.headers['X-CSRF-Token'] = ME.csrf;
@@ -31,20 +33,25 @@ async function api(path, opts = {}) {
   if (!r.ok) throw Object.assign(new Error(data.error || 'Une erreur est survenue.'), { status: r.status, fields: data.fields });
   return data;
 }
+
 async function loadMe() { ME = await api('/api/me'); renderNav(); }
 
 // ---------- Navigation ----------
 function go(path) { history.pushState({}, '', path); route(); window.scrollTo({ top: 0 }); }
+
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[data-link]');
   if (!a || e.metaKey || e.ctrlKey || e.shiftKey || a.target) return;
   e.preventDefault(); $('#nav').classList.remove('open'); go(a.getAttribute('href'));
 });
+
 window.addEventListener('popstate', route);
+
 $('#burger').addEventListener('click', () => {
   const open = $('#nav').classList.toggle('open');
   $('#burger').setAttribute('aria-expanded', open);
 });
+
 function loginHref(next) { return '/auth/discord?next=' + encodeURIComponent(next || '/postuler'); }
 
 function renderNav() {
@@ -57,6 +64,7 @@ function renderNav() {
       h('button', { class: 'link', onclick: logout }, 'Déconnexion'));
   } else nav.append(h('a', { class: 'btn sm discord', href: loginHref(location.pathname) }, 'Se connecter avec Discord'));
 }
+
 async function logout() {
   try { await api('/api/logout', { method: 'POST' }); } catch { /* ignoré */ }
   await loadMe(); toast('Tu es déconnecté.'); go('/');
@@ -69,12 +77,14 @@ function roleCard(key, { big, cta }) {
     h('div', { class: 'ico', 'aria-hidden': 'true' }, ICONS[key]), h('h3', {}, r.label), h('p', {}, r.desc), h('div', { class: 'spacer' }),
     open ? cta(key) : h('span', { class: 'pill' }, 'Candidatures fermées'));
 }
+
 function postulerBtn(key) {
   const blocked = ME.myPending;
   if (blocked) return h('button', { class: 'btn', disabled: true, title: 'Tu as déjà une candidature en attente' }, 'POSTULER');
   return ME.user ? h('a', { class: 'btn', href: '/postuler/' + key, 'data-link': true }, 'POSTULER')
     : h('a', { class: 'btn', href: loginHref('/postuler/' + key) }, 'POSTULER');
 }
+
 function modal(title, text, confirmLabel, onConfirm, danger) {
   const close = () => { m.remove(); document.removeEventListener('keydown', esc); };
   const esc = (e) => e.key === 'Escape' && close();
@@ -135,6 +145,7 @@ async function viewForm(role) {
   const bar = h('i'), total = data.sections.reduce((n, s) => n + s.questions.length, 0);
 
   const val = (q) => { const f = fields[q.id]; if (q.type === 'yesno') { const c = f.querySelector('input:checked'); return c ? c.value : ''; } return f.querySelector('input,textarea').value.trim(); };
+
   const updateProgress = () => {
     const done = data.sections.flatMap((s) => s.questions).filter((q) => val(q)).length;
     bar.style.width = (done / total * 100) + '%';
@@ -171,6 +182,7 @@ async function viewForm(role) {
     }
     form.append(fs);
   }
+
   form.append(h('input', { class: 'hp', type: 'text', name: 'website', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' }));
   const sendBtn = h('button', { class: 'btn', type: 'submit' }, 'ENVOYER MA CANDIDATURE');
   form.append(h('div', { class: 'submitrow' }, sendBtn));
@@ -180,7 +192,9 @@ async function viewForm(role) {
     for (const [id, msg] of Object.entries(errs)) { const w = fields[id]; if (!w) continue; w.classList.add('bad'); $('.errmsg', w).textContent = msg; first = first || w; }
     if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
+
   const answers = () => Object.fromEntries(data.sections.flatMap((s) => s.questions).map((q) => [q.id, val(q)]));
+
   const localCheck = () => {
     const errs = {};
     for (const q of data.sections.flatMap((s) => s.questions)) {
@@ -190,6 +204,7 @@ async function viewForm(role) {
     }
     return errs;
   };
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const errs = localCheck();
@@ -233,4 +248,5 @@ async function route() {
   else view = viewHome();
   if (view) { app.replaceChildren(view); if (location.hash && $(location.hash)) $(location.hash).scrollIntoView(); }
 }
+
 route();
