@@ -1,4 +1,4 @@
-'use strict';
+  'use strict';
 // Site public — tout le contenu dynamique est construit avec textContent (aucun innerHTML avec des données).
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
@@ -162,7 +162,29 @@ async function viewForm(role) {
       if (q.type === 'yesno') {
         wrap.append(h('div', { class: 'lbl', id: q.id + '-l' }, q.label, q.required ? h('span', { class: 'req' }, ' *') : null));
         input = h('div', { class: 'yn', role: 'radiogroup', 'aria-labelledby': q.id + '-l' },
-          ['Oui', 'Non'].map((o) => [h('input', { type: 'radio', name: q.id, id: q.id + o, value: o, checked: draft[q.id] === o }), h('label', { for: q.id + o }, o)]));
+);
+
+input = h('div', {
+  class: 'yn',
+  role: 'radiogroup',
+  'aria-labelledby': q.id + '-l'
+});
+
+for (const o of ['Oui', 'Non']) {
+  const radio = h('input', {
+    type: 'radio',
+    name: q.id,
+    id: q.id + o,
+    value: o
+  });
+
+  radio.checked = draft[q.id] === o;
+
+  input.append(
+    radio,
+    h('label', { for: q.id + o }, o)
+  );
+}
         wrap.append(input);
       } else {
         wrap.append(lab);
